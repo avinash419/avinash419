@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photo Studio</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Photo Studio</h1>
+      <p>Background removal, upscaling, watermarking, and more.</p>
+    </header>
+
+    <main>
+      <section class="upload">
+        <form id="upload-form">
+          <input type="file" id="file-input" accept="image/*" />
+          <button type="button" id="upload-btn">Upload</button>
+        </form>
+      </section>
+
+      <section class="editor">
+        <div class="toolbar">
+          <button data-action="remove-bg">Remove Background</button>
+          <button data-action="crop">Crop</button>
+          <button data-action="rotate-left">⟲</button>
+          <button data-action="rotate-right">⟳</button>
+          <button data-action="watermark-add">Add Watermark</button>
+          <button data-action="watermark-remove">Remove Watermark</button>
+          <button data-action="upscale">Upscale</button>
+          <select id="preset">
+            <option value="auto">Smart Preset: Auto</option>
+            <option value="social">Social</option>
+            <option value="print">Print</option>
+            <option value="web">Web</option>
+          </select>
+          <button data-action="undo">Undo</button>
+        </div>
+        <div class="canvas-wrap">
+          <img id="preview" alt="Preview" />
+        </div>
+      </section>
+
+      <section class="export">
+        <label>Export as</label>
+        <select id="format">
+          <option>PNG</option>
+          <option>JPG</option>
+          <option>WEBP</option>
+          <option>PDF</option>
+        </select>
+        <button id="download-btn">Download</button>
+      </section>
+
+      <section class="share">
+        <button id="share-link">Get Shareable Link</button>
+      </section>
+    </main>
+
+    <script src="/static/main.js"></script>
+  </body>
+  </html>
+

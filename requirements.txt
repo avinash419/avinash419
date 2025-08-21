@@ -1,0 +1,8 @@
+Flask==3.0.3
+Pillow==10.4.0
+reportlab==4.2.2
+# Optional heavy deps; comment out to run minimal
+# numpy==1.26.4
+# opencv-python-headless==4.10.0.84
+# rembg==2.0.56
+# requests==2.32.3
