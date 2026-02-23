@@ -265,3 +265,63 @@ def files(relpath: str):
     return send_from_directory(directory, filename, as_attachment=False)
 
 
+import json
+
+def _get_tasks_path() -> str:
+    storage_dir = os.path.join(current_app.root_path, "storage")
+    os.makedirs(storage_dir, exist_ok=True)
+    return os.path.join(storage_dir, "tasks.json")
+
+def _load_tasks():
+    path = _get_tasks_path()
+    if not os.path.exists(path):
+        # Initial sample tasks from design reference
+        initial_tasks = [
+            {"id": 1, "title": "Review Organic Chemistry - Alkane Reactions", "duration": "45 mins", "intensity": "High", "priority": "Top Priority", "completed": False},
+            {"id": 2, "title": "Practice Calculus Integrals - Section 4.2", "duration": "30 mins", "intensity": "Medium", "priority": None, "completed": False},
+            {"id": 3, "title": "Read World History - Chapter 5 Notes", "duration": "20 mins", "intensity": "Low", "priority": None, "completed": False},
+            {"id": 4, "title": "Complete Physics Lab Report", "duration": "Completed 2 hours ago", "intensity": None, "priority": None, "completed": True},
+        ]
+        with open(path, "w") as f:
+            json.dump(initial_tasks, f)
+        return initial_tasks
+    with open(path, "r") as f:
+        return json.load(f)
+
+def _save_tasks(tasks):
+    path = _get_tasks_path()
+    with open(path, "w") as f:
+        json.dump(tasks, f)
+
+@bp.get("/tasks")
+def get_tasks():
+    return jsonify(_load_tasks())
+
+@bp.post("/tasks")
+def add_task():
+    data = request.get_json()
+    if not data or "title" not in data:
+        return jsonify({"error": "Missing title"}), 400
+    tasks = _load_tasks()
+    new_id = max([t["id"] for t in tasks], default=0) + 1
+    new_task = {
+        "id": new_id,
+        "title": data["title"],
+        "duration": data.get("duration", "30 mins"),
+        "intensity": data.get("intensity", "Medium"),
+        "priority": data.get("priority"),
+        "completed": False
+    }
+    tasks.append(new_task)
+    _save_tasks(tasks)
+    return jsonify(new_task), 201
+
+@bp.patch("/tasks/<int:task_id>")
+def toggle_task(task_id):
+    tasks = _load_tasks()
+    for t in tasks:
+        if t["id"] == task_id:
+            t["completed"] = not t["completed"]
+            _save_tasks(tasks)
+            return jsonify(t)
+    return jsonify({"error": "Task not found"}), 404
