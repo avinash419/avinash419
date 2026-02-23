@@ -1,64 +1,241 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Photo Studio</title>
-    <link rel="stylesheet" href="/static/styles.css" />
-  </head>
-  <body>
-    <header>
-      <h1>Photo Studio</h1>
-      <p>Background removal, upscaling, watermarking, and more.</p>
-    </header>
-
-    <main>
-      <section class="upload">
-        <form id="upload-form">
-          <input type="file" id="file-input" accept="image/*" />
-          <button type="button" id="upload-btn">Upload</button>
-        </form>
-      </section>
-
-      <section class="editor">
-        <div class="toolbar">
-          <button data-action="remove-bg">Remove Background</button>
-          <button data-action="crop">Crop</button>
-          <button data-action="rotate-left">⟲</button>
-          <button data-action="rotate-right">⟳</button>
-          <button data-action="watermark-add">Add Watermark</button>
-          <button data-action="watermark-remove">Remove Watermark</button>
-          <button data-action="upscale">Upscale</button>
-          <select id="preset">
-            <option value="auto">Smart Preset: Auto</option>
-            <option value="social">Social</option>
-            <option value="print">Print</option>
-            <option value="web">Web</option>
-          </select>
-          <button data-action="undo">Undo</button>
-        </div>
-        <div class="canvas-wrap">
-          <img id="preview" alt="Preview" />
-        </div>
-      </section>
-
-      <section class="export">
-        <label>Export as</label>
-        <select id="format">
-          <option>PNG</option>
-          <option>JPG</option>
-          <option>WEBP</option>
-          <option>PDF</option>
-        </select>
-        <button id="download-btn">Download</button>
-      </section>
-
-      <section class="share">
-        <button id="share-link">Get Shareable Link</button>
-      </section>
-    </main>
-
-    <script src="/static/main.js"></script>
-  </body>
-  </html>
-
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>SmartStudy Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        .circular-progress {
+            background: conic-gradient(#137fec var(--progress, 0%), #1e293b 0);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="flex h-screen overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark flex flex-col shrink-0">
+<div class="p-6 flex items-center gap-3">
+<div class="bg-primary p-2 rounded-lg">
+<span class="material-symbols-outlined text-white text-2xl">auto_stories</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-primary">SmartStudy</h1>
+</div>
+<nav class="flex-1 px-4 py-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-medium" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span>Schedule</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">school</span>
+<span>Exams</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Statistics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+<img alt="Alex's avatar" class="w-10 h-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiiusGTLhEexA4S7R8w0k1mOFC2-6K6es4ujmI4L86QQg-mbsIsLVCiLjUdO6TwDXYm9amnyxMoCDC4ZMcQ6HdxWKDElcGNq2_aXCA50rE3xq32UYKCeEcWg8CFnXbelxgFJ1_j37Yh50WoJTYoBL7ss_M8CxZWzFg3SIfKiEtunkodA8pOrQsyhXRhrC5yB5dKK4PHz1ls-NtgCQENWLEdY2HjfE15ZfYxqQdksxu2p_hoLaf0PJYEuobdYtebxSAHn3LiNW8U63B"/>
+<div class="flex flex-col">
+<span class="text-sm font-semibold">Alex Smith</span>
+<span class="text-xs text-slate-500">CS Major • Year 2</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto bg-slate-50/50 dark:bg-background-dark/50 custom-scrollbar p-8">
+<header class="mb-8 flex justify-between items-end">
+<div>
+<h2 class="text-3xl font-extrabold tracking-tight mb-2">Good morning, Alex! 👋</h2>
+<p class="text-slate-500 dark:text-slate-400 max-w-xl">
+                        AI suggests starting with <span class="text-primary font-semibold">Organic Chemistry</span> today to hit your 85% weekly retention goal.
+                    </p>
+</div>
+<button id="start-session-btn" class="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all">
+<span class="material-symbols-outlined text-xl">play_circle</span>
+                    Start Study Session
+                </button>
+</header>
+<div class="grid grid-cols-12 gap-6">
+<!-- Today's Focus -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<section class="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+<div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+<h3 class="text-lg font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">target</span>
+                                Today's Focus
+                            </h3>
+<span id="current-date" class="text-xs font-medium bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">May 24, 2024</span>
+</div>
+<div id="tasks-container" class="p-2">
+    <!-- Tasks will be rendered here -->
+</div>
+<div class="p-4 bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-200 dark:border-slate-800">
+<button id="add-task-btn" class="text-primary text-sm font-semibold flex items-center gap-1 hover:underline">
+<span class="material-symbols-outlined text-lg">add</span>
+                                Add custom task
+                            </button>
+</div>
+</section>
+<!-- AI Insights Mini Grid -->
+<div class="grid grid-cols-2 gap-4">
+<div class="p-4 rounded-xl bg-primary/10 border border-primary/20 flex gap-4">
+<div class="bg-primary text-white p-2 rounded-lg h-fit">
+<span class="material-symbols-outlined">lightbulb</span>
+</div>
+<div>
+<h5 class="font-bold text-primary mb-1">AI Productivity Tip</h5>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Your brain is most active between 9 AM and 11 AM. Tackling Calculus now could improve retention by 20%.</p>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex gap-4">
+<div class="bg-emerald-500 text-white p-2 rounded-lg h-fit">
+<span class="material-symbols-outlined">trending_up</span>
+</div>
+<div>
+<h5 class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">Weekly Momentum</h5>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">You've completed 15% more tasks this week compared to last. Keep it up!</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Progress & Stats Panel -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<!-- Progress Card -->
+<section class="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+<h3 class="text-lg font-bold mb-6 flex items-center justify-between">
+                            Daily Progress
+                            <span class="material-symbols-outlined text-slate-400">info</span>
+</h3>
+<div class="relative flex justify-center items-center py-4">
+<div id="circular-progress" class="w-40 h-40 rounded-full circular-progress flex items-center justify-center relative" style="--progress: 75%;">
+<div class="w-[140px] h-[140px] bg-white dark:bg-slate-900 rounded-full flex flex-col items-center justify-center">
+<span id="progress-percentage" class="text-3xl font-black">75%</span>
+<span class="text-[10px] text-slate-500 uppercase tracking-tighter">Tasks Done</span>
+</div>
+</div>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-2 text-center border-t border-slate-200 dark:border-slate-800 pt-4">
+<div>
+<span id="tasks-count" class="block text-xl font-bold">3/4</span>
+<span class="text-xs text-slate-500">Tasks</span>
+</div>
+<div class="border-l border-slate-200 dark:border-slate-800">
+<span class="block text-xl font-bold">155</span>
+<span class="text-xs text-slate-500">Mins Studied</span>
+</div>
+</div>
+</section>
+<!-- Streak Widget -->
+<section class="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl p-6 text-white shadow-lg shadow-orange-500/20">
+<div class="flex items-center justify-between">
+<div>
+<span class="text-xs font-bold uppercase tracking-widest opacity-80">Study Streak</span>
+<div class="flex items-baseline gap-1 mt-1">
+<h4 class="text-4xl font-black">12</h4>
+<span class="text-lg font-medium opacity-90">Days</span>
+</div>
+</div>
+<div class="bg-white/20 p-3 rounded-full">
+<span class="material-symbols-outlined text-4xl fill-1">local_fire_department</span>
+</div>
+</div>
+<p class="text-xs mt-4 opacity-80">Don't break the streak! Complete 1 more task to secure tomorrow.</p>
+</section>
+<!-- Deadlines -->
+<section class="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+<div class="p-4 border-b border-slate-200 dark:border-slate-800">
+<h3 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-red-500 text-xl">event_upcoming</span>
+                                Upcoming Deadlines
+                            </h3>
+</div>
+<div class="divide-y divide-slate-200 dark:divide-slate-800">
+<div class="p-4 flex justify-between items-center group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<div>
+<h5 class="text-sm font-semibold">Physics Midterm</h5>
+<p class="text-xs text-slate-500">Quantum Mechanics Intro</p>
+</div>
+<div class="text-right">
+<span class="block text-sm font-bold text-red-500">2 days</span>
+<span class="text-[10px] text-slate-500 uppercase">May 26</span>
+</div>
+</div>
+<div class="p-4 flex justify-between items-center group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<div>
+<h5 class="text-sm font-semibold">History Essay</h5>
+<p class="text-xs text-slate-500">French Revolution Analysis</p>
+</div>
+<div class="text-right">
+<span class="block text-sm font-bold text-slate-600 dark:text-slate-300">4 days</span>
+<span class="text-[10px] text-slate-500 uppercase">May 28</span>
+</div>
+</div>
+<div class="p-4 flex justify-between items-center group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<div>
+<h5 class="text-sm font-semibold">CS Lab Submission</h5>
+<p class="text-xs text-slate-500">Data Structures Assignment</p>
+</div>
+<div class="text-right">
+<span class="block text-sm font-bold text-slate-600 dark:text-slate-300">1 week</span>
+<span class="text-[10px] text-slate-500 uppercase">June 01</span>
+</div>
+</div>
+</div>
+<button class="w-full p-3 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors text-center bg-slate-50/50 dark:bg-slate-800/20">
+                            View All Events
+                        </button>
+</section>
+</div>
+</div>
+</main>
+</div>
+<script src="/static/main.js"></script>
+</body>
+</html>
